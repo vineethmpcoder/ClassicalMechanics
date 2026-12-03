@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classical Mechanics Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise — a lab manual a teacher projects in class
+   IDEA: three bench experiments on one printed plate: a block on a track, two carts, a spring
+   PICTURE: each experiment drawn live, large, with force and velocity arrows and a trace beneath
+   COLOUR/TYPE: white ground, ink, carmine #c1121f, prussian #0b4f8a; Literata throughout
+   LAYOUT: title + section links, then per experiment: law, live figure, controls and readouts beside */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#5a606b,#9aa1ad);
+ --line:light-dark(#c9ccd3,#3a404b);--panel:light-dark(#f6f7f9,#161a21);
+ --ca:light-dark(#c1121f,#ff5c63);--pr:light-dark(#0b4f8a,#6aa9e6);--prt:light-dark(#e4eef8,#16283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:18px 0 6px}
+.lede{max-width:70ch;margin:0;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
+nav a{flex:none;padding:10px 14px;border:1.5px solid var(--ink);border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2;padding:10px 0}}
+section{border-top:2px solid var(--ink)}
+.law{font-size:20px;margin:4px 0 8px;color:var(--ca);font-weight:600}
+.law i{font-style:italic}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;margin-top:16px}
+.fig{position:relative;min-height:400px;background:var(--panel);border-radius:8px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-direction:column}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;font-size:15px}
+.sl span{grid-column:1}.sl output{grid-column:2;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%;height:36px;accent-color:var(--ca);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ca);border-color:var(--ca);color:#fff}
+button:hover{background:var(--panel)}button.pri:hover{background:var(--ca);filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin-top:14px}
+.read div{font-size:13px;color:var(--mute)}.read b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:15px;max-width:70ch;margin:14px 0 0}
+.note b{color:var(--ca)}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;align-items:center;gap:8px;font-size:14px}
+.bar output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:16px;background:var(--panel);border-radius:3px}
+.trk.mid::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mute)}
+.trk i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--pr)}
+.trk i.c{background:var(--ca)}.trk i.k{background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fig{min-height:330px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+ <h1>Classical mechanics lab</h1>
+ <p class="lede">Three live experiments. Change a parameter and watch the motion, the arrows and the graphs respond. Every number shown is computed from the same equations you would write on the board.</p>
+ <nav class="scroll" aria-label="Sections">
+  <a href="#newton">1 · Newton's laws</a><a href="#momentum">2 · Momentum conservation</a><a href="#oscillations">3 · Oscillations</a>
+ </nav>
+</header>
+
+<div hidden id="pal"><i style="color:var(--ink)"></i><i style="color:var(--mute)"></i><i style="color:var(--line)"></i><i style="color:var(--ca)"></i><i style="color:var(--pr)"></i><i style="color:var(--bg)"></i><i style="color:var(--prt)"></i></div>
+
+<section class="band" id="newton">
+ <h2>Newton's laws: force, friction and acceleration</h2>
+ <p class="law">F<sub>net</sub> = m<i>a</i></p>
+ <div class="grid">
+  <div>
+   <div class="fig"><canvas id="c1" aria-label="Block on a track with force arrows and a velocity graph"></canvas></div>
+   <div class="read">
+    <div>Net force<b id="r1F">0 N</b></div><div>Acceleration<b id="r1a">0</b></div>
+    <div>Velocity<b id="r1v">0</b></div><div>Distance<b id="r1x">0</b></div>
+   </div>
+  </div>
+  <div class="ctl">
+   <div id="s1"></div>
+   <div class="row"><button class="pri" id="p1">Give a push</button><button id="z1">Set force to 0</button><button id="o1">Reset</button></div>
+   <h3>What to try</h3>
+   <p class="note" style="margin-top:0"><b>First law:</b> set friction to 0, press Push, then set force to 0. The block coasts at constant speed forever.<br><b>Second law:</b> double the mass at the same force and the acceleration halves.<br><b>Third law:</b> the floor pushes back on the block with friction <i>f</i>; the block pushes the floor equally the other way.<br>A small force against high friction leaves the block still: static friction cancels it exactly.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="momentum">
+ <h2>Conservation of momentum in a collision</h2>
+ <p class="law">m<sub>1</sub>u<sub>1</sub> + m<sub>2</sub>u<sub>2</sub> = m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub></p>
+ <div class="grid">
+  <div>
+   <div class="fig" style="min-height:300px"><canvas id="c2" aria-label="Two carts on a frictionless track"></canvas></div>
+   <h3>Live momentum and energy</h3>
+   <div class="bars">
+    <div class="bar"><span>p₁ = m₁v₁</span><div class="trk mid"><i class="c" id="b1"></i></div><output id="o_b1"></output></div>
+    <div class="bar"><span>p₂ = m₂v₂</span><div class="trk mid"><i id="b2"></i></div><output id="o_b2"></output></div>
+    <div class="bar"><span>Total p</span><div class="trk mid"><i class="k" id="bP"></i></div><output id="o_bP"></output></div>
+    <div class="bar"><span>Total KE</span><div class="trk"><i class="k" id="bK"></i></div><output id="o_bK"></output></div>
+   </div>
+  </div>
+  <div class="ctl">
+   <div id="s2"></div>
+   <div class="row"><button class="pri" id="go2">Launch</button><button id="re2">Reset</button></div>
+   <h3>Presets</h3>
+   <div class="row">
+    <button data-p="swap">Equal masses, elastic</button>
+    <button data-p="stick">Stick together</button>
+    <button data-p="heavy">Heavy hits light</button>
+   </div>
+   <table><thead><tr><th></th><th>Before</th><th>After</th></tr></thead>
+    <tbody><tr><td>Total momentum</td><td id="tPb">–</td><td id="tPa">–</td></tr>
+    <tr><td>Total kinetic energy</td><td id="tKb">–</td><td id="tKa">–</td></tr>
+    <tr><td>Kinetic energy lost</td><td></td><td id="tKl">–</td></tr></tbody></table>
+   <p class="note">Momentum is conserved for <b>every</b> value of <i>e</i>. Kinetic energy is conserved only when <i>e</i> = 1. The centre of mass (CM) moves at constant speed straight through the collision.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="oscillations">
+ <h2>Oscillations: a mass on a spring</h2>
+ <p class="law">m<i>ẍ</i> + b<i>ẋ</i> + k<i>x</i> = F<sub>0</sub> cos ω<sub>d</sub><i>t</i></p>
+ <div class="grid">
+  <div>
+   <div class="fig"><canvas id="c3" aria-label="Spring and mass with a displacement graph"></canvas></div>
+   <div class="read">
+    <div>Natural ω₀ = √(k/m)<b id="r3w">0</b></div><div>Period T = 2π/ω₀<b id="r3T">0</b></div>
+    <div>Damping ratio ζ<b id="r3z">0</b></div><div>Regime<b id="r3r">–</b></div>
+   </div>
+   <h3>Energy</h3>
+   <div class="bars">
+    <div class="bar"><span>Kinetic</span><div class="trk"><i class="c" id="eK"></i></div><output id="o_eK"></output></div>
+    <div class="bar"><span>Spring PE</span><div class="trk"><i id="eU"></i></div><output id="o_eU"></output></div>
+    <div class="bar"><span>Total</span><div class="trk"><i class="k" id="eT"></i></div><output id="o_eT"></output></div>
+   </div>
+  </div>
+  <div class="ctl">
+   <div id="s3"></div>
+   <div class="row"><button class="pri" id="re3">Release from x₀</button><button id="mt3">Drive at ω₀</button></div>
+   <h3>What to try</h3>
+   <p class="note" style="margin-top:0"><b>Simple harmonic motion:</b> set damping to 0. Energy swaps between kinetic and spring PE while the total stays fixed.<br><b>Damping:</b> raise <i>b</i> until ζ = 1 (critical) and the mass returns without overshooting.<br><b>Resonance:</b> lower damping, set F₀ above 0 and press Drive at ω₀. The amplitude grows far larger than off-resonance.</p>
+  </div>
+ </div>
+</section>
+<footer class="band">Numerical method: semi-implicit Euler with small sub-steps; g = 9.81 m/s².</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={};let C={};
+function readPal(){const k=['ink','mute','line','ca','pr','bg','prt'];[...$('pal').children].forEach((e,i)=>C[k[i]]=getComputedStyle(e).color)}
+readPal();
+const mo=new MutationObserver(readPal);mo.observe(document.documentElement,{attributes:true});
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('change',readPal);
+
+function sliders(el,defs){
+ el.innerHTML=defs.map(d=>`<label class="sl"><span>${d.l}</span><output id="${d.id}o"></output><input type="range" id="${d.id}" min="${d.min}" max="${d.max}" step="${d.s}" value="${d.v}"></label>`).join('');
+ defs.forEach(d=>{const i=$(d.id),o=$(d.id+'o');
+  const up=()=>{S[d.id]=+i.value;o.textContent=(+i.value).toFixed(d.f)+' '+d.u};
+  i.addEventListener('input',()=>{up();d.on&&d.on()});up()});
+}
+const setS=(id,v)=>{const i=$(id);i.value=v;i.dispatchEvent(new Event('input'))};
+
+function canvas(id){
+ const c=$(id),x=c.getContext('2d'),o={x,W:0,H:0,vis:true};
+ const ro=new ResizeObserver(()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);o.W=r.width;o.H=r.height});ro.observe(c);
+ const io=new IntersectionObserver(es=>{o.vis=es[0].isIntersecting});io.observe(c);
+ return o;
+}
+function arrow(x,x1,y1,x2,y2,c,w=3){
+ const L=Math.hypot(x2-x1,y2-y1);if(L<3)return;const a=Math.atan2(y2-y1,x2-x1);
+ x.strokeStyle=x.fillStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-Math.cos(a)*9,y2-Math.sin(a)*9);x.stroke();
+ x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-13*Math.cos(a-.4),y2-13*Math.sin(a-.4));x.lineTo(x2-13*Math.cos(a+.4),y2-13*Math.sin(a+.4));x.fill();
+}
+function label(x,t,px,py,c,al='center'){x.fillStyle=c;x.font='600 13px Literata,Georgia,serif';x.textAlign=al;x.fillText(t,px,py)}
+function plot(x,L,T,W,H,series,tNow,title){
+ x.strokeStyle=C.line;x.lineWidth=1;x.strokeRect(L,T,W,H);
+ let m=.5;series.forEach(s=>s.d.forEach(p=>m=Math.max(m,Math.abs(p[1]))));m*=1.15;
+ const t0=tNow-10,X=t=>L+(t-t0)/10*W,Y=v=>T+H/2-v/m*H/2;
+ x.beginPath();x.moveTo(L,T+H/2);x.lineTo(L+W,T+H/2);x.stroke();
+ series.forEach(s=>{x.strokeStyle=s.c;x.lineWidth=2;x.beginPath();s.d.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke()});
+ x.font='12px Literata,Georgia,serif';x.textAlign='left';
+ let lx=L+8;series.forEach(s=>{x.fillStyle=s.c;x.fillText(s.n,lx,T+16);lx+=x.measureText(s.n).width+16});
+ x.fillStyle=C.mute;x.textAlign='right';x.fillText(title+'  ·  scale ±'+m.toPrecision(2),L+W-8,T+16);x.fillText('last 10 s →',L+W-8,T+H-8);
+}
+const push=(d,t,v)=>{d.push([t,v]);while(d.length&&d[0][0]<t-10)d.shift()};
+const fmt=(v,u,f=2)=>(Math.abs(v)<5e-4?0:v).toFixed(f)+' '+u;
+function bar(id,v,sc,mid=true){const e=$(id),w=Math.min(mid?50:100,Math.abs(v)/sc*(mid?50:100));e.style.width=w+'%';e.style.left=mid?(v<0?50-w:50)+'%':'0'}
+
+/* ---------- 1. Newton ---------- */
+const A=canvas('c1');const N={x:0,v:0,a:0,f:0,net:0,t:0,hv:[],ha:[]};
+sliders($('s1'),[
+ {id:'m1',l:'Mass m',min:1,max:10,s:.5,v:2,f:1,u:'kg'},
+ {id:'F1',l:'Applied force F',min:-50,max:50,s:1,v:15,f:0,u:'N'},
+ {id:'mu',l:'Friction coefficient μ',min:0,max:.6,s:.01,v:.2,f:2,u:''}]);
+$('p1').onclick=()=>{N.v+=2};$('z1').onclick=()=>setS('F1',0);
+$('o1').onclick=()=>Object.assign(N,{x:0,v:0,t:0,hv:[],ha:[]});
+function stepN(dt){
+ const m=S.m1,F=S.F1,fm=S.mu*m*9.81;let f;
+ if(Math.abs(N.v)<1e-6){N.v=0;f=Math.abs(F)<=fm?-F:-Math.sign(F)*fm}else f=-Math.sign(N.v)*fm;
+ let net=F+f,a=net/m;const vn=N.v+a*dt;
+ if(N.v!==0&&Math.sign(vn)!==Math.sign(N.v)&&Math.abs(F)<=fm){N.v=0;f=-F;net=0;a=0}else N.v=vn;
+ N.x+=N.v*dt;N.t+=dt;Object.assign(N,{a,f,net});push(N.hv,N.t,N.v);push(N.ha,N.t,a);
+}
+function drawN(){
+ const{x,W,H}=A;if(!W)return;x.clearRect(0,0,W,H);
+ const gy=H*.48,sc=50,s=28+S.m1*5,bx=W/2;
+ x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();
+ x.lineWidth=1;x.font='11px Literata,Georgia,serif';x.textAlign='center';
+ for(let i=Math.floor(N.x-W/2/sc)-1;i<=N.x+W/2/sc+1;i++){const px=bx+(i-N.x)*sc;x.strokeStyle=C.line;x.beginPath();x.moveTo(px,gy);x.lineTo(px,gy+(i%5?6:12));x.stroke();if(i%5===0){x.fillStyle=C.mute;x.fillText(i+' m',px,gy+24)}}
+ x.fillStyle=C.prt;x.strokeStyle=C.pr;x.lineWidth=2;x.fillRect(bx-s/2,gy-s,s,s);x.strokeRect(bx-s/2,gy-s,s,s);
+ label(x,S.m1+' kg',bx,gy-s/2+5,C.ink);
+ const k=Math.min(2.6,W*.38/60),cy=gy-s/2;
+ arrow(x,bx,cy,bx+S.F1*k,cy,C.ca);if(Math.abs(S.F1)>2)label(x,'F = '+S.F1+' N',bx+S.F1*k+(S.F1>0?8:-8),cy-10,C.ca,S.F1>0?'left':'right');
+ arrow(x,bx,gy-4,bx+N.f*k,gy-4,C.pr);if(Math.abs(N.f)>1)label(x,'f = '+N.f.toFixed(1)+' N',bx+N.f*k,gy+40,C.pr);
+ arrow(x,bx,gy-s-16,bx+N.net*k,gy-s-16,C.ink,4);label(x,'F net = '+N.net.toFixed(1)+' N',bx,gy-s-30,C.ink);
+ plot(x,10,H*.6,W-20,H*.38,[{d:N.hv,c:C.pr,n:'velocity (m/s)'},{d:N.ha,c:C.ca,n:'acceleration (m/s²)'}],N.t,'');
+ $('r1F').textContent=fmt(N.net,'N',1);$('r1a').textContent=fmt(N.a,'m/s²');$('r1v').textContent=fmt(N.v,'m/s');$('r1x').textContent=fmt(N.x,'m',1);
+}
+
+/* ---------- 2. Momentum ---------- */
+const B=canvas('c2');const L2=12;const M={x1:3,x2:9,v1:0,v2:0,run:false,hit:false,P0:0,K0:0};
+const wOf=m=>.5+.13*m;
+function reset2(){Object.assign(M,{x1:3,x2:9,v1:S.u1,v2:S.u2,run:false,hit:false});
+ M.P0=S.ma*S.u1+S.mb*S.u2;M.K0=.5*S.ma*S.u1**2+.5*S.mb*S.u2**2;M.sc=Math.max(Math.abs(S.ma*S.u1)+Math.abs(S.mb*S.u2),.1);
+ $('tPb').textContent=fmt(M.P0,'kg·m/s');$('tKb').textContent=fmt(M.K0,'J');['tPa','tKa','tKl'].forEach(i=>$(i).textContent='–');$('go2').disabled=false}
+sliders($('s2'),[
+ {id:'ma',l:'Mass m₁ (red)',min:.5,max:5,s:.5,v:1,f:1,u:'kg',on:reset2},
+ {id:'mb',l:'Mass m₂ (blue)',min:.5,max:5,s:.5,v:1,f:1,u:'kg',on:reset2},
+ {id:'u1',l:'Initial velocity u₁',min:-3,max:3,s:.1,v:2,f:1,u:'m/s',on:reset2},
+ {id:'u2',l:'Initial velocity u₂',min:-3,max:3,s:.1,v:0,f:1,u:'m/s',on:reset2},
+ {id:'e',l:'Coefficient of restitution e',min:0,max:1,s:.05,v:1,f:2,u:'',on:reset2}]);
+$('go2').onclick=()=>{if(!M.run){reset2();M.run=true;$('go2').disabled=true}};$('re2').onclick=reset2;
+const presets={swap:[1,1,2,0,1],stick:[1,1,2,-1,0],heavy:[5,1,1.5,0,1]};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=presets[b.dataset.p];['ma','mb','u1','u2','e'].forEach((k,i)=>setS(k,p[i]));M.run=true;$('go2').disabled=true});
+function step2(dt){
+ if(!M.run)return;const m1=S.ma,m2=S.mb,w1=wOf(m1),w2=wOf(m2);
+ M.x1+=M.v1*dt;M.x2+=M.v2*dt;
+ if(M.x2-M.x1<=(w1+w2)/2&&M.v1>M.v2){
+  const P=m1*M.v1+m2*M.v2,e=S.e,a=M.v1,b=M.v2;
+  M.v1=(P+m2*e*(b-a))/(m1+m2);M.v2=(P+m1*e*(a-b))/(m1+m2);
+  const ov=(w1+w2)/2-(M.x2-M.x1);M.x1-=ov/2;M.x2+=ov/2;
+  if(!M.hit){M.hit=true;const K=.5*m1*M.v1**2+.5*m2*M.v2**2;$('tPa').textContent=fmt(m1*M.v1+m2*M.v2,'kg·m/s');$('tKa').textContent=fmt(K,'J');$('tKl').textContent=M.K0>0?((1-K/M.K0)*100).toFixed(0)+' %':'0 %'}
+ }
+ if(M.x1-w1/2<=0||M.x2+w2/2>=L2){M.run=false;$('go2').disabled=false}
+}
+function cart(x,cx,w,h,gy,col,fill,t){x.fillStyle=fill;x.strokeStyle=col;x.lineWidth=2;x.fillRect(cx-w/2,gy-h-8,w,h);x.strokeRect(cx-w/2,gy-h-8,w,h);
+ x.fillStyle=col;[cx-w/3,cx+w/3].forEach(px=>{x.beginPath();x.arc(px,gy-5,5,0,7);x.fill()});label(x,t,cx,gy-h/2-3,C.ink)}
+function draw2(){
+ const{x,W,H}=B;if(!W)return;x.clearRect(0,0,W,H);
+ const sc=(W-40)/L2,X=m=>20+m*sc,gy=H*.68,m1=S.ma,m2=S.mb;
+ x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(20,gy);x.lineTo(W-20,gy);x.stroke();
+ x.fillStyle=C.ink;x.fillRect(14,gy-70,6,70);x.fillRect(W-20,gy-70,6,70);
+ const h1=24+m1*7,h2=24+m2*7;
+ cart(x,X(M.x1),wOf(m1)*sc,h1,gy,C.ca,C.bg,m1+' kg');cart(x,X(M.x2),wOf(m2)*sc,h2,gy,C.pr,C.prt,m2+' kg');
+ const ak=Math.min(28,sc*.9);
+ arrow(x,X(M.x1),gy-h1-22,X(M.x1)+M.v1*ak,gy-h1-22,C.ca);label(x,M.v1.toFixed(2)+' m/s',X(M.x1),gy-h1-34,C.ca);
+ arrow(x,X(M.x2),gy-h2-22,X(M.x2)+M.v2*ak,gy-h2-22,C.pr);label(x,M.v2.toFixed(2)+' m/s',X(M.x2),gy-h2-34,C.pr);
+ const xc=X((m1*M.x1+m2*M.x2)/(m1+m2));x.fillStyle=C.ink;x.beginPath();x.moveTo(xc,gy+4);x.lineTo(xc-7,gy+16);x.lineTo(xc+7,gy+16);x.fill();label(x,'CM',xc,gy+32,C.ink);
+ if(!M.run&&!M.hit)label(x,'Set the sliders, then press Launch',W/2,30,C.mute);
+ const p1=m1*M.v1,p2=m2*M.v2,K=.5*m1*M.v1**2+.5*m2*M.v2**2;
+ bar('b1',p1,M.sc);bar('b2',p2,M.sc);bar('bP',p1+p2,M.sc);bar('bK',K,Math.max(M.K0,.01),false);
+ $('o_b1').textContent=p1.toFixed(2);$('o_b2').textContent=p2.toFixed(2);$('o_bP').textContent=(p1+p2).toFixed(2);$('o_bK').textContent=K.toFixed(2)+' J';
+}
+
+/* ---------- 3. Oscillations ---------- */
+const O=canvas('c3');const Q={x:.6,v:0,t:0,hx:[],Em:.01};
+const rel=()=>Object.assign(Q,{x:S.x0,v:0,t:0,hx:[],Em:.01});
+function info3(){const w=Math.sqrt(S.k/S.mo),z=S.b/(2*Math.sqrt(S.k*S.mo));
+ $('r3w').textContent=w.toFixed(2)+' rad/s';$('r3T').textContent=(2*Math.PI/w).toFixed(2)+' s';$('r3z').textContent=z.toFixed(2);
+ $('r3r').textContent=z===0?'Undamped':z<.995?'Underdamped':z<1.005?'Critical':'Overdamped'}
+sliders($('s3'),[
+ {id:'mo',l:'Mass m',min:.2,max:5,s:.1,v:1,f:1,u:'kg',on:info3},
+ {id:'k',l:'Spring constant k',min:1,max:50,s:.5,v:10,f:1,u:'N/m',on:info3},
+ {id:'b',l:'Damping b',min:0,max:10,s:.05,v:.2,f:2,u:'kg/s',on:info3},
+ {id:'x0',l:'Release displacement x₀',min:.1,max:1,s:.05,v:.6,f:2,u:'m'},
+ {id:'F0',l:'Driving force F₀',min:0,max:5,s:.1,v:0,f:1,u:'N'},
+ {id:'wd',l:'Driving frequency ω_d',min:.5,max:10,s:.05,v:2,f:2,u:'rad/s'}]);
+info3();rel();
+$('re3').onclick=rel;$('mt3').onclick=()=>{setS('wd',Math.min(10,Math.sqrt(S.k/S.mo)).toFixed(2));if(S.F0===0)setS('F0',1);setS('b',Math.min(S.b,.2));Q.x=0;Q.v=0;Q.t=0;Q.hx=[];Q.Em=.01};
+function step3(dt){
+ const n=10,h=dt/n;
+ for(let i=0;i<n;i++){const a=(-S.k*Q.x-S.b*Q.v+S.F0*Math.cos(S.wd*Q.t))/S.mo;Q.v+=a*h;Q.x+=Q.v*h;Q.t+=h}
+ push(Q.hx,Q.t,Q.x);
+}
+function draw3(){
+ const{x,W,H}=O;if(!W)return;x.clearRect(0,0,W,H);
+ const gy=H*.44,eq=W*.55;let mx=.3;Q.hx.forEach(p=>mx=Math.max(mx,Math.abs(p[1])));
+ const sc=Math.min(W*.4,eq-90)/Math.max(mx,.3),bw=50,bx=eq+Q.x*sc;
+ x.fillStyle=C.ink;x.fillRect(16,gy-90,8,90);x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(16,gy);x.lineTo(W-10,gy);x.stroke();
+ x.setLineDash([4,4]);x.strokeStyle=C.mute;x.lineWidth=1;x.beginPath();x.moveTo(eq,gy-100);x.lineTo(eq,gy+8);x.stroke();x.setLineDash([]);label(x,'x = 0',eq,gy+22,C.mute);
+ const s0=24,s1=bx-bw/2,cy=gy-bw/2,coils=14;x.strokeStyle=C.pr;x.lineWidth=2;x.beginPath();x.moveTo(s0,cy);
+ for(let i=0;i<=coils;i++){const px=s0+12+(s1-s0-24)*i/coils;x.lineTo(px,cy+(i===0||i===coils?0:(i%2?-12:12)))}x.lineTo(s1,cy);x.stroke();
+ x.fillStyle=C.ca;x.fillRect(bx-bw/2,gy-bw,bw,bw);label(x,S.mo+' kg',bx,cy+5,'#fff');
+ const Fs=-S.k*Q.x;arrow(x,bx,gy-bw-14,bx+Fs*Math.min(6,90/Math.max(S.k*mx,1)),gy-bw-14,C.pr);label(x,'spring force '+Fs.toFixed(1)+' N',bx,gy-bw-26,C.pr);
+ plot(x,10,H*.58,W-20,H*.4,[{d:Q.hx,c:C.ca,n:'displacement x (m)'}],Q.t,'');
+ const K=.5*S.mo*Q.v**2,U=.5*S.k*Q.x**2,E=K+U;Q.Em=Math.max(Q.Em,E);
+ bar('eK',K,Q.Em,false);bar('eU',U,Q.Em,false);bar('eT',E,Q.Em,false);
+ $('o_eK').textContent=K.toFixed(3)+' J';$('o_eU').textContent=U.toFixed(3)+' J';$('o_eT').textContent=E.toFixed(3)+' J';
+}
+
+reset2();
+const sims=[[A,stepN,drawN],[B,step2,draw2],[O,step3,draw3]];
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;
+ for(const[c,s,d]of sims)if(c.vis){s(dt);d()}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
